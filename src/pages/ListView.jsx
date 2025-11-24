@@ -13,9 +13,11 @@ import {
 } from '../redux/slices/listItemsSlice';
 import { databases, config } from '../utils/appwrite';
 import { subscribeToListItems } from '../utils/realtime';
+import { canEdit } from '../utils/permissions';
 import Navbar from '../components/Navbar';
 import ListItem from '../components/ListItem';
-import { FiArrowLeft, FiPlus, FiLock, FiGlobe } from 'react-icons/fi';
+import ShareModal from '../components/ShareModal';
+import { FiArrowLeft, FiPlus, FiLock, FiGlobe, FiShare2 } from 'react-icons/fi';
 import {
   DndContext,
   closestCenter,
@@ -41,6 +43,7 @@ const ListView = () => {
   const [list, setList] = useState(null);
   const [newItemText, setNewItemText] = useState('');
   const [isLoadingList, setIsLoadingList] = useState(true);
+  const [showShareModal, setShowShareModal] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -175,6 +178,7 @@ const ListView = () => {
   const checkedCount = items.filter((item) => item.checked).length;
   const totalCount = items.length;
   const progress = totalCount > 0 ? (checkedCount / totalCount) * 100 : 0;
+  const userCanEdit = canEdit(list, user?.$id);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
@@ -201,7 +205,7 @@ const ListView = () => {
                 <p className="text-gray-600 dark:text-gray-400">{list.description}</p>
               )}
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
               {list.isPublic ? (
                 <span className="flex items-center gap-1 text-green-600 dark:text-green-400 text-sm">
                   <FiGlobe /> Public
@@ -211,6 +215,13 @@ const ListView = () => {
                   <FiLock /> Private
                 </span>
               )}
+              <button
+                onClick={() => setShowShareModal(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors text-sm"
+              >
+                <FiShare2 />
+                Share
+              </button>
             </div>
           </div>
 
@@ -233,26 +244,28 @@ const ListView = () => {
           )}
         </div>
 
-        {/* Add Item Form */}
-        <form onSubmit={handleAddItem} className="mb-6">
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newItemText}
-              onChange={(e) => setNewItemText(e.target.value)}
-              placeholder="Add a new item..."
-              className="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
-            />
-            <button
-              type="submit"
-              disabled={!newItemText.trim() || isLoading}
+        {/* Add Item Form - Only for users who can edit */}
+        {userCanEdit && (
+          <form onSubmit={handleAddItem} className="mb-6">
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={newItemText}
+                onChange={(e) => setNewItemText(e.target.value)}
+                placeholder="Add a new item..."
+                className="flex-1 px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-transparent dark:bg-gray-800 dark:text-white"
+              />
+              <button
+                type="submit"
+                disabled={!newItemText.trim() || isLoading}
               className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <FiPlus />
               Add
             </button>
           </div>
-        </form>
+          </form>
+        )}
 
         {/* Error Message */}
         {error && (
@@ -292,6 +305,14 @@ const ListView = () => {
           </div>
         )}
       </div>
+
+      {/* Share Modal */}
+      <ShareModal
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        list={list}
+        currentUserId={user?.$id}
+      />
     </div>
   );
 };
