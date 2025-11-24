@@ -62,10 +62,14 @@ const activitySlice = createSlice({
     },
     // For real-time updates
     addLogRealtime: (state, action) => {
-      state.logs.unshift(action.payload);
-      // Keep only last 50 logs
-      if (state.logs.length > 50) {
-        state.logs = state.logs.slice(0, 50);
+      // Check if log already exists to prevent duplicates
+      const exists = state.logs.some((log) => log.$id === action.payload.$id);
+      if (!exists) {
+        state.logs.unshift(action.payload);
+        // Keep only last 50 logs
+        if (state.logs.length > 50) {
+          state.logs = state.logs.slice(0, 50);
+        }
       }
     },
   },

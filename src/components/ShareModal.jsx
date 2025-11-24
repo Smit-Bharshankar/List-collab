@@ -7,9 +7,10 @@ import { getCollaboratorsWithRoles } from '../utils/permissions';
 const ShareModal = ({ isOpen, onClose, list, currentUserId }) => {
   const dispatch = useDispatch();
   const [copied, setCopied] = useState(false);
-  const [email, setEmail] = useState('');
+  const [userId, setUserId] = useState('');
   const [role, setRole] = useState('viewer');
   const [isAdding, setIsAdding] = useState(false);
+  const [error, setError] = useState('');
 
   if (!isOpen || !list) return null;
 
@@ -24,18 +25,49 @@ const ShareModal = ({ isOpen, onClose, list, currentUserId }) => {
   };
 
   const handleAddCollaborator = async () => {
-    if (!email.trim()) return;
+    if (!userId.trim()) return;
+
+    // Validate user ID format
+    if (userId.length < 20) {
+      setError('Invalid User ID. Please enter a valid Appwrite user ID.');
+      return;
+    }
+
+    // Check if user is already a collaborator
+    if (list.collaborators?.includes(userId)) {
+      setError('This user is already a collaborator.');
+      return;
+    }
+
+    // Check if adding self
+    if (userId === currentUserId) {
+      setError('You cannot add yourself as a collaborator.');
+      return;
+    }
+
     setIsAdding(true);
+    setError('');
 
     try {
-      // In a real app, you'd look up the user by email first
-      // For now, we'll just show a message
-      alert('Email sharing feature requires user lookup by email. For demo purposes, share the link instead!');
+      const updatedCollaborators = [...(list.collaborators || []), userId];
+      const roleMap = JSON.parse(list.roleMap || '{}');
+      roleMap[userId] = role;
+
+      await dispatch(updateList({
+        listId: list.$id,
+        updates: {
+          collaborators: updatedCollaborators,
+          roleMap: JSON.stringify(roleMap),
+        },
+      })).unwrap();
+
+      setUserId('');
+      setRole('viewer');
     } catch (error) {
       console.error('Error adding collaborator:', error);
+      setError('Failed to add collaborator. Please try again.');
     } finally {
       setIsAdding(false);
-      setEmail('');
     }
   };
 
@@ -112,11 +144,14 @@ const ShareModal = ({ isOpen, onClose, list, currentUserId }) => {
               </label>
               <div className="flex gap-2 mb-2">
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter email address"
-                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white"
+                  type="text"
+                  value={userId}
+                  onChange={(e) => {
+                    setUserId(e.target.value);
+                    setError('');
+                  }}
+                  placeholder="Enter user ID"
+                  className="flex-1 px-4 py-2 border border-gray-300 dark:border-gray-600 rounded-lg dark:bg-gray-700 dark:text-white text-sm"
                 />
                 <select
                   value={role}
@@ -128,15 +163,20 @@ const ShareModal = ({ isOpen, onClose, list, currentUserId }) => {
                 </select>
                 <button
                   onClick={handleAddCollaborator}
-                  disabled={isAdding || !email.trim()}
+                  disabled={isAdding || !userId.trim()}
                   className="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-colors disabled:opacity-50"
                 >
                   <FiUserPlus />
-                  Add
+                  {isAdding ? 'Adding...' : 'Add'}
                 </button>
               </div>
+              {error && (
+                <p className="text-xs text-red-600 dark:text-red-400 mb-2">
+                  {error}
+                </p>
+              )}
               <p className="text-xs text-gray-500 dark:text-gray-400">
-                Note: This is a demo feature. Use "Copy Link" to share.
+                To find your User ID: Click your profile in the top right. Users need to share their User ID with you.
               </p>
             </div>
           )}

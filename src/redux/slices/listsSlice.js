@@ -158,9 +158,17 @@ const listsSlice = createSlice({
       const list = action.payload;
       // Add to appropriate array based on ownership
       if (list.ownerId === action.payload.currentUserId) {
-        state.myLists.unshift(list);
+        // Check if list already exists to prevent duplicates
+        const exists = state.myLists.some((l) => l.$id === list.$id);
+        if (!exists) {
+          state.myLists.unshift(list);
+        }
       } else {
-        state.sharedLists.unshift(list);
+        // Check if list already exists to prevent duplicates
+        const exists = state.sharedLists.some((l) => l.$id === list.$id);
+        if (!exists) {
+          state.sharedLists.unshift(list);
+        }
       }
     },
     updateListRealtime: (state, action) => {

@@ -158,7 +158,11 @@ const listItemsSlice = createSlice({
     },
     // For real-time updates
     addItemRealtime: (state, action) => {
-      state.items.push(action.payload);
+      // Check if item already exists to prevent duplicates
+      const exists = state.items.some((item) => item.$id === action.payload.$id);
+      if (!exists) {
+        state.items.push(action.payload);
+      }
     },
     updateItemRealtime: (state, action) => {
       const index = state.items.findIndex((item) => item.$id === action.payload.$id);
