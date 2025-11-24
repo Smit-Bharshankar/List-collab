@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   fetchMyLists,
@@ -11,9 +12,10 @@ import { subscribeToLists } from '../utils/realtime';
 import Navbar from '../components/Navbar';
 import ListCard from '../components/ListCard';
 import CreateListModal from '../components/CreateListModal';
-import { FiPlus } from 'react-icons/fi';
+import { FiPlus, FiFileText } from 'react-icons/fi';
 
 const Dashboard = () => {
+  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { user } = useSelector((state) => state.auth);
   const { myLists, sharedLists, isLoading, error } = useSelector((state) => state.lists);
@@ -67,14 +69,23 @@ const Dashboard = () => {
             </p>
           </div>
 
-          {/* Create List Button */}
-          <button
-            onClick={() => setShowCreateModal(true)}
-            className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
-          >
-            <FiPlus size={20} />
-            New List
-          </button>
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => navigate('/templates')}
+              className="flex items-center gap-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+            >
+              <FiFileText size={20} />
+              Templates
+            </button>
+            <button
+              onClick={() => setShowCreateModal(true)}
+              className="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-lg font-medium transition-colors shadow-md"
+            >
+              <FiPlus size={20} />
+              New List
+            </button>
+          </div>
         </div>
 
         {/* Error Message */}

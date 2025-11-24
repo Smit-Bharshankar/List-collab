@@ -7,6 +7,7 @@ import ConnectionStatus from './components/ConnectionStatus';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
 import ListView from './pages/ListView';
+import Templates from './pages/Templates';
 
 function App() {
   const dispatch = useDispatch();
@@ -33,6 +34,14 @@ function App() {
           element={
             <ProtectedRoute>
               <ListView />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/templates"
+          element={
+            <ProtectedRoute>
+              <Templates />
             </ProtectedRoute>
           }
         />

@@ -17,6 +17,7 @@ import { canEdit } from '../utils/permissions';
 import Navbar from '../components/Navbar';
 import ListItem from '../components/ListItem';
 import ShareModal from '../components/ShareModal';
+import ActivityLog from '../components/ActivityLog';
 import { FiArrowLeft, FiPlus, FiLock, FiGlobe, FiShare2 } from 'react-icons/fi';
 import {
   DndContext,
@@ -274,7 +275,10 @@ const ListView = () => {
           </div>
         )}
 
-        {/* Items List with Drag and Drop */}
+        {/* Two Column Layout: Items + Activity */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            {/* Items List with Drag and Drop */}
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map((n) => (
@@ -304,15 +308,22 @@ const ListView = () => {
             </p>
           </div>
         )}
-      </div>
+          </div>
 
-      {/* Share Modal */}
-      <ShareModal
-        isOpen={showShareModal}
-        onClose={() => setShowShareModal(false)}
-        list={list}
-        currentUserId={user?.$id}
-      />
+          {/* Activity Log Column */}
+          <div>
+            <ActivityLog listId={listId} />
+          </div>
+        </div>
+
+        {/* Share Modal */}
+        <ShareModal
+          isOpen={showShareModal}
+          onClose={() => setShowShareModal(false)}
+          list={list}
+          currentUserId={user?.$id}
+        />
+      </div>
     </div>
   );
 };
